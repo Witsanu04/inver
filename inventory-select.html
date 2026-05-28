@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Store | MECH DEPT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Chakra+Petch:wght@500;700&display=swap');
+        
+        :root { 
+            --mech-green: #22c55e; 
+            --mech-dark: #0f172a; 
+            --mech-light: #f8fafc;
+            --border-slate: #e2e8f0;
+        }
+        
+        body { 
+            background-color: var(--mech-light);
+            color: var(--mech-dark); 
+            font-family: 'Inter', sans-serif; 
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            /* แก้ไข: ลบ overflow: hidden ออกเพื่อให้เลื่อนในมือถือได้ */
+            overflow-x: hidden;
+            overflow-y: auto; 
+            position: relative;
+            padding: 80px 0 40px; /* เพิ่ม Padding หัว-ท้าย สำหรับมือถือ */
+        }
+
+        /* ลาย Grid พื้นหลัง */
+        .bg-grid {
+            position: fixed; inset: 0; z-index: -1;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .eng-card { 
+            background: white; 
+            border: 1px solid var(--border-slate); 
+            border-radius: 1.5rem; /* ลดรัศมีลงเล็กน้อยให้ดูคม */
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .eng-card:hover {
+            border-color: var(--mech-green);
+            box-shadow: 0 20px 40px -12px rgba(34, 197, 94, 0.15);
+            transform: translateY(-8px);
+        }
+
+        .card-accent {
+            position: absolute; top: 0; left: 0; right: 0; height: 6px;
+        }
+
+        .btn-eng {
+            background: var(--mech-dark);
+            color: white;
+            transition: 0.3s;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: block;
+            text-align: center;
+        }
+        
+        .btn-eng:hover {
+            background: var(--mech-green);
+            box-shadow: 0 10px 20px -5px rgba(34, 197, 94, 0.4);
+        }
+
+        /* ปุ่ม Back ปรับให้เหมาะกับมือถือ */
+        .back-nav {
+            position: absolute; top: 1.5rem; left: 1rem;
+            color: #64748b; text-decoration: none;
+            font-weight: 800; font-size: 0.65rem; letter-spacing: 0.1em;
+            display: flex; align-items: center; gap: 8px; transition: 0.3s;
+            z-index: 50;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 50px;
+            border: 1px solid var(--border-slate);
+        }
+
+        .icon-wrap {
+            width: 60px; height: 60px;
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+            background: var(--mech-light);
+            border: 1px solid var(--border-slate);
+            transition: 0.3s;
+        }
+        .eng-card:hover .icon-wrap {
+            background: var(--mech-green);
+            color: white;
+            transform: rotate(-5deg);
+        }
+
+        @media (max-width: 640px) {
+            .container { padding-left: 20px; padding-right: 20px; }
+            h1 { font-size: 2.25rem !important; }
+            .eng-card { padding: 2rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+
+    <a href="index.html" class="back-nav">
+        <i class="fa-solid fa-arrow-left"></i> BACK
+    </a>
+
+    <div class="container max-w-4xl">
+        <div class="text-center mb-10 md:mb-16">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tighter mb-4 uppercase italic">SELECT <span class="text-green-600">WAREHOUSE</span></h1>
+            <div class="h-1.5 w-16 bg-green-600 mx-auto mb-4"></div>
+            <p class="text-slate-400 tracking-[0.2em] text-[9px] font-bold uppercase">Inventory Management System</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+            
+            <div class="eng-card p-8 md:p-10 flex flex-col items-center text-center group">
+                <div class="card-accent bg-green-600"></div>
+                <div class="icon-wrap text-green-600">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black mb-2 italic tracking-tight uppercase">Store KP_25</h2>
+                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-4">Main Machine Parts</p>
+                <p class="text-slate-500 text-sm mb-8 leading-relaxed">
+                    ระบบจัดการสต็อกอะไหล่เครื่องจักรหลัก<br class="hidden md:block">สำหรับฝ่ายวิศวกรรมการผลิต
+                </p>
+                <a href="inventory.html" class="btn-eng w-full py-4 rounded-xl text-xs">
+                    Access KP_25
+                </a>
+            </div>
+
+            <div class="eng-card p-8 md:p-10 flex flex-col items-center text-center group">
+                <div class="card-accent bg-blue-500"></div>
+                <div class="icon-wrap text-blue-500">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black mb-2 italic tracking-tight uppercase">Store KP_R1</h2>
+                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-4">Technical Tools & Inserts</p>
+                <p class="text-slate-500 text-sm mb-8 leading-relaxed">
+                    คลังเก็บอุปกรณ์เครื่องมือ เม็ดมีด<br class="hidden md:block">และชิ้นส่วนปลอกจับยึดทางเทคนิค
+                </p>
+                <a href="inventory-kpr1.html" class="btn-eng w-full py-4 rounded-xl text-xs">
+                    Access KP_R1
+                </a>
+            </div>
+
+        </div>
+        
+        <p class="text-center mt-12 mb-6 text-[9px] font-bold text-slate-300 uppercase tracking-[0.4em]">
+            Precision & Reliability Hub
+        </p>
+    </div>
+
+    <script>
+        // ตรวจสอบ Login
+        if (sessionStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

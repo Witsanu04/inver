@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MECH DEPT | Engineering Hub 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Chakra+Petch:wght@500;700&display=swap');
+        
+        :root {
+            --mech-green: #22c55e;
+            --mech-dark: #0f172a;
+            --mech-light: #f8fafc;
+            --mech-blue: #3b82f6;
+        }
+
+        body {
+            background-color: var(--mech-light);
+            color: var(--mech-dark);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Hero Split Design - ปรับให้รองรับ Mobile */
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1fr; /* Default เป็น 1 คอลัมน์ */
+            min-height: auto;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        @underline md { /* ตั้งแต่หน้าจอขนาดกลางขึ้นไปให้เป็น 2 คอลัมน์ */
+            .hero-section {
+                grid-template-columns: 1fr 1fr;
+                min-height: 450px;
+            }
+        }
+
+        .hero-text {
+            padding: 3rem 1.5rem; /* ลด Padding ในมือถือ */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center; /* จัดกลางในมือถือ */
+        }
+
+        @media (min-width: 768px) {
+            .hero-text {
+                padding: 4rem 6rem;
+                text-align: left;
+            }
+        }
+
+        .hero-visual {
+            height: 250px; /* เพิ่มความสูงรูปในมือถือ */
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%),
+                        url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1000');
+            background-size: cover;
+            background-position: center;
+        }
+
+        @media (min-width: 768px) {
+            .hero-visual { height: auto; }
+        }
+
+        /* Engineering Cards */
+        .module-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        /* Stat Boxes - ปรับให้ Responsive */
+        .stat-group {
+            display: grid;
+            grid-template-columns: 1fr; /* มือถือเรียงลงมา */
+            gap: 1rem;
+            margin-top: -2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        @media (min-width: 640px) {
+            .stat-group { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .stat-group { 
+                grid-template-columns: repeat(3, 1fr); 
+                margin-top: -3rem;
+            }
+        }
+
+        .stat-card {
+            background: var(--mech-dark);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 16px;
+            border-top: 4px solid var(--mech-green);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .btn-action {
+            display: block;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .status-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--mech-green);
+            box-shadow: 0 0 10px var(--mech-green);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        /* Machine Card */
+        .machine-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-[1600px] mx-auto px-4 md:px-8 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-green-600 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-gears text-base md:text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="font-black text-lg md:text-xl tracking-tighter leading-none">MECH <span class="text-green-600">DEPT.</span></h2>
+                    <p class="text-[8px] md:text-[10px] text-slate-400 font-bold uppercase tracking-widest">Engineering Excellence</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center gap-2 md:gap-4">
+                <div class="hidden lg:flex gap-6 text-[11px] font-bold uppercase tracking-widest">
+                    <a href="index.html" class="text-green-600 border-b-2 border-green-600 pb-1">Home</a>
+                    <a href="admin-log.html" class="text-slate-500 hover:text-green-600 transition">History Log</a>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-200 mx-2 hidden sm:block"></div>
+                <a href="login.html" class="bg-slate-900 text-white px-3 py-2 rounded-lg text-[10px] md:text-xs font-bold hover:bg-red-600 transition flex items-center gap-2">
+                    <i class="fa-solid fa-lock"></i> <span class="hidden xs:inline">ADMIN</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-visual md:order-2"></div> <div class="hero-text md:order-1">
+            <span class="text-green-600 font-bold tracking-[0.2em] md:tracking-[0.4em] text-[10px] md:text-xs mb-4 uppercase">Automation & Mechanization</span>
+            <h1 class="text-4xl md:text-7xl font-black text-slate-900 leading-[1] mb-6 italic">SMART<br>FACTORY.</h1>
+            <p class="text-slate-500 text-sm md:text-lg max-w-md leading-relaxed mb-8 mx-auto md:mx-0">
+                ศูนย์กลางการจัดการคลังสินค้าและระบบตรวจสอบสถานะเครื่องจักรแบบ Real-time เชื่อมต่อ PLC Siemens
+            </p>
+            <div>
+                <a href="#machine-section" class="inline-block bg-slate-900 text-white px-6 md:px-8 py-3 rounded-md font-bold text-[10px] md:text-sm uppercase tracking-widest hover:bg-slate-800 transition">Monitor Machines</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="max-w-[1400px] mx-auto px-4 md:px-8">
+        <div class="stat-group">
+            <div class="stat-card">
+                <p class="text-[9px] font-bold text-green-500 uppercase tracking-widest mb-1">Total Inventory</p>
+                <div id="dashTotalItems" class="text-3xl md:text-5xl font-black">--</div>
+            </div>
+            <div class="stat-card" style="border-top-color: #3b82f6;">
+                <p class="text-[9px] font-bold text-blue-500 uppercase tracking-widest mb-1">Machine Online</p>
+                <div class="text-3xl md:text-5xl font-black text-blue-400">1 <span class="text-lg text-slate-500">/ 1</span></div>
+            </div>
+            <div class="stat-card" style="border-top-color: #ef4444;">
+                <p class="text-[9px] font-bold text-red-500 uppercase tracking-widest mb-1">Active Alarms</p>
+                <div class="text-3xl md:text-5xl font-black text-red-500">0</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 mt-12 md:mt-20">
+            <div class="module-card">
+                <div>
+                    <div class="icon-box bg-blue-100 text-blue-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3 class="text-lg font-black italic mb-2 uppercase">System Overview</h3>
+                    <p class="text-xs text-slate-500 mb-4">วิเคราะห์สถิติภาพรวมคลังสินค้า Store 25 และ R1</p>
+                </div>
+                <a href="dashboard.html" class="btn-action">Access Dashboard</a>
+            </div>
+            <div class="module-card">
+                <div>
+                    <div class="icon-box bg-orange-100 text-orange-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-user-clock"></i></div>
+                    <h3 class="text-lg font-black italic mb-2 uppercase">Working Time</h3>
+                    <p class="text-xs text-slate-500 mb-4">ระบบบันทึกเวลาปฏิบัติงานพนักงาน</p>
+                </div>
+                <a href="working-time.html" class="btn-action">Access Log</a>
+            </div>
+            <div class="module-card">
+                <div>
+                    <div class="icon-box bg-green-100 text-green-600 w-12 h-12 rounded-xl flex items-center justify-center mb-4"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <h3 class="text-lg font-black italic mb-2 uppercase">Inventory Stock</h3>
+                    <p class="text-xs text-slate-500 mb-4">จัดการเบิก-จ่าย อุปกรณ์วิศวกรรม</p>
+                </div>
+                <a href="inventory-select.html" class="btn-action">Manage Stock</a>
+            </div>
+        </div>
+
+        <div id="machine-section" class="pt-16 pb-20">
+            <div class="flex flex-col md:flex-row md:items-center gap-4 mb-8">
+                <h2 class="text-2xl md:text-3xl font-black italic uppercase tracking-tighter text-slate-800">Machine <span class="text-blue-500">Fleet</span></h2>
+                <div class="h-[2px] flex-1 bg-slate-200 hidden md:block"></div>
+                <span class="text-[9px] font-bold text-slate-400 tracking-[0.2em] uppercase">Real-time PLC Sync</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div onclick="location.href='machine-detail.html'" class="machine-card group cursor-pointer hover:border-blue-500 transition-all">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                            <i class="fa-solid fa-robot text-xl"></i>
+                        </div>
+                        <div class="flex items-center gap-2 bg-green-50 px-3 py-1 rounded-full border border-green-100">
+                            <span class="status-dot"></span>
+                            <span class="text-[9px] font-bold text-green-600 uppercase">Running</span>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-800 mb-1 italic uppercase">Bread Flipping #01</h3>
+                    <p class="text-[10px] text-slate-400 mb-6">Siemens S7-1200</p>
+                    <div class="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+                        <span><i class="fa-solid fa-check-circle text-green-500 mr-1"></i> Normal</span>
+                        <span class="text-blue-500">Monitor <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-100/50 border-2 border-dashed border-slate-200 rounded-3xl p-8 flex flex-col items-center justify-center text-slate-400">
+                    <i class="fa-solid fa-circle-plus text-2xl mb-2"></i>
+                    <p class="font-bold uppercase tracking-widest text-[9px]">Add New Machine</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-200 py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+            <div class="flex gap-4">
+                <span><i class="fa-solid fa-microchip"></i> S7 Protocol</span>
+                <span><i class="fa-solid fa-shield"></i> Cloud Sync</span>
+            </div>
+            <div>Last Sync: <span id="updateTime" class="text-slate-800">--:--:--</span></div>
+        </div>
+    </div>
+
+    <script>
+        // FIREBASE LOGIC
+        const firebaseConfig = {
+            apiKey: "AIzaSyBqlBzXhKiGtOGx4fzKcul2gMKoJTEs968",
+            authDomain: "kp-inventory-system.firebaseapp.com",
+            databaseURL: "https://kp-inventory-system-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kp-inventory-system",
+            storageBucket: "kp-inventory-system.firebasestorage.app",
+            messagingSenderId: "776715886830",
+            appId: "1:776715886830:web:7e6fd0bb788113a00353ff"
+        };
+        if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+
+        const id1 = "1ZaWf8sYX0wC7ege0evyj9R2EIsA5nUOROprzCPdscmE";
+        const id2 = "1wKEYLTXcg7LCwo4qFpVXUgA4WNyRGIGDeQocqu-7KjU";
+        const name1 = "KP_25"; const name2 = "KP_R1";
+
+        async function fetchAllStats() {
+            try {
+                const [resp1, resp2] = await Promise.all([
+                    fetch(`https://docs.google.com/spreadsheets/d/${id1}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name1)}`),
+                    fetch(`https://docs.google.com/spreadsheets/d/${id2}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(name2)}`)
+                ]);
+                const txt1 = await resp1.text(); const txt2 = await resp2.text();
+                const json1 = JSON.parse(txt1.substr(47).slice(0, -2));
+                const json2 = JSON.parse(txt2.substr(47).slice(0, -2));
+                const allRows = [...json1.table.rows, ...json2.table.rows];
+                let itemCount = 0;
+                allRows.forEach(r => { if (r.c && r.c[0]) itemCount++; });
+                document.getElementById('dashTotalItems').textContent = itemCount.toLocaleString();
+                document.getElementById('updateTime').textContent = new Date().toLocaleTimeString('th-TH');
+            } catch (err) { console.error(err); }
+        }
+
+        window.onload = fetchAllStats;
+        setInterval(fetchAllStats, 60000);
+    </script>
+</body>
+</html>

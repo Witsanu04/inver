@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Records | Mechanization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700;900&family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+        :root { --green: #22c55e; }
+        * { box-sizing: border-box; }
+        body {
+            background: #f0f4f8;
+            background-image: radial-gradient(circle at 20% 20%, rgba(34,197,94,0.05) 0%, transparent 50%);
+            font-family: 'Sarabun', sans-serif;
+            padding-top: 100px; min-height: 100vh;
+        }
+        .eng { font-family: 'Chakra Petch', sans-serif; }
+        .back-btn {
+            position: fixed; top: 22px; left: 20px; width: 45px; height: 45px; background: white;
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            z-index: 2100; box-shadow: 0 4px 12px rgba(0,0,0,0.07); border: 1px solid #f1f5f9; transition: transform .2s;
+        }
+        .back-btn:hover { transform: scale(1.05); }
+        .top-nav-bar {
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
+            background: white; height: 60px; padding: 0 8px; border-radius: 18px;
+            display: flex; align-items: center; gap: 5px; z-index: 2000;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08); width: fit-content; min-width: 550px; border: 1px solid #f1f5f9;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 8px; color: #64748b;
+            text-decoration: none; font-weight: 500; padding: 10px 15px; border-radius: 12px; font-size: 13px;
+            font-family: 'Sarabun', sans-serif; transition: all .2s; white-space: nowrap;
+        }
+        .nav-item:hover { background: #f8fafc; }
+        .nav-item.active { background: #22c55e; color: white; box-shadow: 0 4px 12px rgba(34,197,94,0.25); }
+        .glass-card { background: white; border: 1px solid #f1f5f9; border-radius: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); overflow: hidden; }
+        .status-badge { padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; display: inline-block; text-transform: uppercase; }
+        .status-done    { background: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
+        .status-pending { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; }
+        .status-urgent  { background: #fef2f2; color: #dc2626; border: 1px solid #fee2e2; }
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+            backdrop-filter: blur(4px); z-index: 9000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity .25s;
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal-box {
+            background: white; border-radius: 28px; padding: 32px;
+            width: 100%; max-width: 520px; margin: 16px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+            transform: scale(.95) translateY(20px); transition: transform .3s, opacity .3s;
+        }
+        .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+        .form-label { font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px; display: block; letter-spacing: .5px; text-transform: uppercase; }
+        .form-input, .form-select {
+            width: 100%; border: 1.5px solid #e2e8f0; border-radius: 12px;
+            padding: 11px 14px; font-size: 14px; font-family: 'Sarabun', sans-serif;
+            outline: none; transition: border-color .2s, box-shadow .2s; background: #fafafa;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.1); background: white;
+        }
+        .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 40px; }
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+            background: #1e293b; color: white; padding: 12px 24px; border-radius: 14px;
+            font-size: 14px; z-index: 9999; transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2); pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        .fade-up { animation: fadeUp .4s ease forwards; }
+        .section-label { font-family: 'Chakra Petch', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; }
+
+        /* debug panel */
+        #debugPanel { background:#1e293b; color:#94a3b8; font-size:11px; font-family:monospace; padding:12px 16px; border-radius:12px; margin-bottom:16px; display:none; max-height:160px; overflow-y:auto; }
+    </style>
+</head>
+<body>
+
+<a href="javascript:history.back()" class="back-btn"><i class="fa-solid fa-chevron-left text-slate-500 text-lg"></i></a>
+
+<nav class="top-nav-bar">
+    <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i><span>หน้าแรก</span></a>
+    <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-chart-line"></i><span>สรุปสต็อก</span></a>
+    <a href="dashboard-work.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i><span>สรุปงาน</span></a>
+    <a href="working-time.html" class="nav-item active"><i class="fa-solid fa-user-clock"></i><span>บันทึกเวลา</span></a>
+    <a href="inventory-select.html" class="nav-item"><i class="fa-solid fa-boxes-stacked"></i><span>จัดการสต็อก</span></a>
+</nav>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal-box">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <p class="section-label mb-1">Mechanization</p>
+                <h2 class="text-xl font-black text-slate-800 eng">บันทึกงานใหม่</h2>
+            </div>
+            <button onclick="closeModalDirect()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div class="col-span-2">
+                <label class="form-label">ชื่อพนักงาน</label>
+                <select id="fStaff" class="form-select">
+                    <option value="">— เลือกพนักงาน —</option>
+                    <option>Sangkom</option><option>Chayanon</option><option>Somkuan</option>
+                    <option>Siravit</option><option>Wongskorn</option><option>Sing</option>
+                    <option>Pipat</option><option>Aphichart</option><option>Pavarat</option>
+                    <option>Parinya</option><option>Jatuporn</option><option>Wuttipong</option>
+                    <option>Chantapol</option>
+                </select>
+            </div>
+            <div class="col-span-2">
+                <label class="form-label">Project</label>
+                <input id="fProject" type="text" class="form-input" placeholder="ชื่อ Project...">
+            </div>
+            <div class="col-span-2">
+                <label class="form-label">รายละเอียดงาน</label>
+                <input id="fDetail" type="text" class="form-input" placeholder="อธิบายงานที่ทำ...">
+            </div>
+            <div class="col-span-2">
+                <label class="form-label">มอบหมายโดย</label>
+                <select id="fAssign" class="form-select">
+                    <option value="">— เลือก —</option>
+                    <option>Sing</option><option>Pavarat</option><option>Siravit</option>
+                    <option>Sangkom</option><option>Chayanon</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label">วันที่เริ่มต้น</label>
+                <input id="fDateStart" type="date" class="form-input">
+            </div>
+            <div>
+                <label class="form-label">วันที่สำเร็จ</label>
+                <input id="fDateEnd" type="date" class="form-input">
+            </div>
+            <div class="col-span-2">
+                <label class="form-label">สถานะ</label>
+                <select id="fStatus" class="form-select">
+                    <option value="Pending">Pending — รอดำเนินการ</option>
+                    <option value="Complate">Complate — เสร็จแล้ว</option>
+                    <option value="In Progress">In Progress — กำลังทำ</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-6 flex gap-3">
+            <button onclick="closeModalDirect()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-semibold text-sm hover:bg-slate-200 transition-all">ยกเลิก</button>
+            <button onclick="submitForm()" id="submitBtn" class="flex-1 py-3 rounded-xl bg-green-500 text-white font-bold text-sm hover:bg-green-600 transition-all shadow-lg shadow-green-500/20">
+                <i class="fa-solid fa-plus mr-2"></i>บันทึกงาน
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<main class="max-w-6xl mx-auto px-6 pb-12">
+    <div class="flex justify-between items-end mb-8 fade-up">
+        <div>
+            <p class="section-label mb-1">KP System · บันทึกเวลา</p>
+            <h1 class="text-2xl font-black text-slate-800 eng">Work Records</h1>
+            <p class="text-slate-400 text-sm mt-1" id="loadStatus">กำลังโหลด...</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="relative w-56">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-xs"></i>
+                <input type="text" id="workSearch" onkeyup="filterData()" placeholder="ค้นหาพนักงาน / งาน..." class="w-full bg-white border border-slate-200 rounded-xl py-2 pl-9 pr-4 text-sm outline-none focus:border-green-500 transition-all">
+            </div>
+            <a href="dashboard-work.html" class="flex items-center gap-2 bg-white border border-slate-200 text-slate-600 font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-slate-50 transition-all shadow-sm">
+                <i class="fa-solid fa-chart-pie text-blue-500"></i> Dashboard
+            </a>
+            <button onclick="openModal()" class="flex items-center gap-2 bg-green-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-green-600 transition-all shadow-lg shadow-green-500/25">
+                <i class="fa-solid fa-plus"></i> ลงงาน
+            </button>
+        </div>
+    </div>
+
+    <!-- Debug panel (ซ่อนอยู่ กด Ctrl+D เพื่อเปิด) -->
+    <div id="debugPanel"></div>
+
+    <div class="glass-card fade-up">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-[10px] uppercase tracking-widest text-slate-400 border-b">
+                    <tr>
+                        <th class="p-5">พนักงาน</th>
+                        <th class="p-5">Project</th>
+                        <th class="p-5">รายละเอียดงาน</th>
+                        <th class="p-5 text-center">มอบหมายโดย</th>
+                        <th class="p-5 text-center">วันที่เริ่ม</th>
+                        <th class="p-5 text-center">วันที่เสร็จ</th>
+                        <th class="p-5 text-center">สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody id="workTableBody" class="divide-y divide-slate-50">
+                    <tr><td colspan="7" class="p-20 text-center text-slate-300">กำลังโหลด...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+const sheetID   = "1UxmUNVVnq-R16c14SWFjMRI7lQviYkZYB44SH5qlj3A";
+const sheetName = "Plan L3";
+const url       = `https://opensheet.elk.sh/${sheetID}/${encodeURIComponent(sheetName)}`;
+const GAS_URL   = "";
+
+let allData = [];
+let RAW_KEYS = {}; // เก็บ key จริงๆ จาก Sheets ไว้ map
+
+// ===== DEBUG =====
+let debugMode = false;
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'd') {
+        debugMode = !debugMode;
+        document.getElementById('debugPanel').style.display = debugMode ? 'block' : 'none';
+    }
+});
+function dbg(msg) {
+    if (!debugMode) return;
+    const p = document.getElementById('debugPanel');
+    p.innerHTML += msg + '<br>';
+    p.scrollTop = p.scrollHeight;
+}
+
+// ===== KEY FINDER =====
+// หา key จริงใน object โดยไม่สนใจ space / ตัวพิมพ์ / unicode invisible chars
+function findKey(obj, candidates) {
+    const keys = Object.keys(obj);
+    for (const c of candidates) {
+        // ตรงๆ
+        if (obj[c] !== undefined) return c;
+        // normalize: ตัด space และ invisible chars แล้วเทียบ lowercase
+        const cn = c.replace(/\s+/g,'').toLowerCase();
+        const found = keys.find(k => k.replace(/\s+/g,'').toLowerCase() === cn);
+        if (found) return found;
+    }
+    return null;
+}
+
+function getVal(row, candidates) {
+    const k = findKey(row, candidates);
+    return k ? (row[k] || "") : "";
+}
+
+// ===== LOAD =====
+async function loadWorkData() {
+    const tbody  = document.getElementById("workTableBody");
+    const status = document.getElementById("loadStatus");
+    try {
+        const res  = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        // Debug: แสดง keys ของแถวแรก
+        if (data.length > 0) {
+            const firstKeys = Object.keys(data[0]);
+            dbg('🔑 Keys จาก Sheets: ' + JSON.stringify(firstKeys));
+            firstKeys.forEach(k => {
+                dbg(`  "${k}" (len=${k.length}) = "${data[0][k]}"`)
+            });
+        }
+
+        allData = data.filter(r => {
+            const name = getVal(r, ['ชื่อพนักงาน','Staff Name','staff_name','ชื่อ']);
+            return name.trim() !== "" && name !== "ชื่อพนักงาน";
+        });
+
+        status.textContent = `โหลดสำเร็จ ${allData.length} รายการ`;
+        renderTable(allData);
+    } catch(e) {
+        status.textContent = "⚠️ เชื่อมต่อไม่สำเร็จ";
+        tbody.innerHTML = `<tr><td colspan="7" class="p-20 text-center text-red-400">⚠️ ไม่สามารถเชื่อมต่อ Google Sheets ได้</td></tr>`;
+        dbg('❌ Error: ' + e.toString());
+    }
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById("workTableBody");
+    tbody.innerHTML = "";
+    if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-20 text-center text-slate-300">ไม่พบข้อมูล</td></tr>';
+        return;
+    }
+    data.forEach(row => {
+        // ใช้ getVal หา key แบบ flexible — รองรับทุก variation ของชื่อคอลัมน์
+        const staff     = getVal(row, ['ชื่อพนักงาน','Staff Name']);
+        const project   = getVal(row, ['Project','โปรเจค','project']);
+        const detail    = getVal(row, ['รายละเอียดงาน','วามละเอียดงาน','ความละเอียดงาน','Task','Detail']);
+        const assign    = getVal(row, ['มอบหมายโดย','Assign','assign','มอบหมาย']);
+        // วันที่ — รองรับหลาย variation เพราะ opensheet อาจเปลี่ยน key
+        const dateStart = getVal(row, ['วันที่เริ่มต้น','กำหนดแล้วเสร็จ','วันเริ่ม','Start Date','start_date','วันที่เริ่ม']);
+        const dateEnd   = getVal(row, ['วันที่แล้วเสร็จจริง','วันที่สำเร็จจริง','วันสำเร็จ','End Date','end_date','วันที่เสร็จ','วันที่สำเร็จ']);
+        const statusVal = getVal(row, ['Status','status','สถานะ']) || "Pending";
+
+        dbg(`Row: staff="${staff}" dateStart="${dateStart}" dateEnd="${dateEnd}"`);
+
+        let statusClass = "status-pending";
+        if (statusVal.toLowerCase().includes("complate") || statusVal.toLowerCase().includes("done") || statusVal.toLowerCase().includes("complete")) statusClass = "status-done";
+        else if (statusVal.includes("ด่วน") || statusVal.includes("แก้") || statusVal.toLowerCase().includes("urgent")) statusClass = "status-urgent";
+
+        tbody.innerHTML += `
+            <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="p-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center text-green-600 font-bold text-[10px] border border-green-100 eng">${staff.substring(0,2)}</div>
+                        <span class="font-bold text-slate-700 text-sm">${staff}</span>
+                    </div>
+                </td>
+                <td class="p-5 text-sm text-slate-700 font-semibold">${project}</td>
+                <td class="p-5 text-sm text-slate-500">${detail}</td>
+                <td class="p-5 text-center text-sm text-slate-500">${assign}</td>
+                <td class="p-5 text-center text-slate-400 text-xs font-bold">${dateStart}</td>
+                <td class="p-5 text-center text-slate-400 text-xs font-bold">${dateEnd}</td>
+                <td class="p-5 text-center"><span class="status-badge ${statusClass}">${statusVal}</span></td>
+            </tr>`;
+    });
+}
+
+function filterData() {
+    const q = document.getElementById("workSearch").value.toLowerCase();
+    const filtered = allData.filter(r =>
+        getVal(r,['ชื่อพนักงาน','Staff Name']).toLowerCase().includes(q) ||
+        getVal(r,['Project']).toLowerCase().includes(q) ||
+        getVal(r,['รายละเอียดงาน','วามละเอียดงาน']).toLowerCase().includes(q)
+    );
+    renderTable(filtered);
+}
+
+// ===== MODAL =====
+function openModal() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('fDateStart').value = today;
+    document.getElementById('fDateEnd').value   = today;
+    document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModalDirect() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }
+
+// ===== SUBMIT =====
+async function submitForm() {
+    const staff   = document.getElementById('fStaff').value;
+    const project = document.getElementById('fProject').value.trim();
+    const detail  = document.getElementById('fDetail').value.trim();
+    const assign  = document.getElementById('fAssign').value;
+    const dStart  = document.getElementById('fDateStart').value;
+    const dEnd    = document.getElementById('fDateEnd').value;
+    const status  = document.getElementById('fStatus').value;
+
+    if (!staff || !project) { showToast('⚠️ กรุณากรอกชื่อพนักงานและ Project'); return; }
+
+    const fmtDate = s => { if(!s) return ""; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
+
+    const payload = {
+        'ชื่อพนักงาน': staff, 'Project': project,
+        'รายละเอียดงาน': detail, 'มอบหมายโดย': assign,
+        'วันที่เริ่มต้น': fmtDate(dStart), 'วันที่สำเร็จจริง': fmtDate(dEnd),
+        'Status': status
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังบันทึก...';
+    btn.disabled = true;
+
+    if (GAS_URL) {
+        try {
+            await fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+            showToast('✅ บันทึกงานสำเร็จ!');
+            closeModalDirect();
+            setTimeout(loadWorkData, 1500);
+        } catch(e) { showToast('❌ บันทึกไม่สำเร็จ กรุณาลองใหม่'); }
+    } else {
+        // Preview: สร้าง object ที่มี key ตรงกับ key จริงของ Sheets
+        const preview = {};
+        if (allData.length > 0) {
+            const sample = allData[0];
+            const kStaff   = findKey(sample, ['ชื่อพนักงาน','Staff Name'])    || 'ชื่อพนักงาน';
+            const kProject = findKey(sample, ['Project'])                      || 'Project';
+            const kDetail  = findKey(sample, ['รายละเอียดงาน','วามละเอียดงาน']) || 'รายละเอียดงาน';
+            const kAssign  = findKey(sample, ['มอบหมายโดย','Assign'])          || 'มอบหมายโดย';
+            const kDStart  = findKey(sample, ['วันที่เริ่มต้น','Start Date'])  || 'วันที่เริ่มต้น';
+            const kDEnd    = findKey(sample, ['วันที่แล้วเสร็จจริง','วันที่สำเร็จจริง','End Date'])  || 'วันที่แล้วเสร็จจริง';
+            const kStatus  = findKey(sample, ['Status','สถานะ'])               || 'Status';
+            preview[kStaff]   = staff;   preview[kProject] = project;
+            preview[kDetail]  = detail;  preview[kAssign]  = assign;
+            preview[kDStart]  = fmtDate(dStart); preview[kDEnd] = fmtDate(dEnd);
+            preview[kStatus]  = status;
+        } else {
+            Object.assign(preview, payload);
+        }
+        allData.unshift(preview);
+        renderTable(allData);
+        showToast('✅ บันทึกแล้ว (Preview Mode)');
+        closeModalDirect();
+    }
+    btn.innerHTML = '<i class="fa-solid fa-plus mr-2"></i>บันทึกงาน';
+    btn.disabled = false;
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+window.onload = loadWorkData;
+</script>
+</body>
+</html>
